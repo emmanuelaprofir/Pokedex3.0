@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pokédex</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --ink: #f4f6fb;
+      --gray: #a7b1c2;
+      --red: #ff5963;
+      --line: #303744;
+      --surface: #191f29;
+    }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font:
+        16px -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+      background: radial-gradient(ellipse at 50% 35%, #19212e, transparent 70%), #10141c;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    button {
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+    button:focus-visible {
+      outline: 2px solid white;
+      outline-offset: 4px;
+    }
+    header,
+    footer,
+    .row,
+    .logo,
+    .badge,
+    .action,
+    .caption,
+    .small,
+    .tag {
+      display: flex;
+      align-items: center;
+    }
+    header,
+    footer {
+      justify-content: space-between;
+      padding: 0 5%;
+      background: #10141c;
+      border-bottom: 1px solid var(--line);
+      height: 76px;
+      flex-shrink: 0;
+    }
+    .logo {
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.7px;
+      gap: 11px;
+    }
+    .ball {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(var(--red) 44%, #10141c 44% 56%, white 56%);
+      transform: rotate(-25deg);
+    }
+    .ball:after {
+      content: "";
+      position: absolute;
+      inset: 27%;
+      background: white;
+      border: 3px solid #10141c;
+      border-radius: 50%;
+    }
+    .version {
+      font:
+        500 12px ui-monospace,
+        monospace;
+      letter-spacing: 0;
+      border: 1px solid #424c5c;
+      color: var(--gray);
+      border-radius: 5px;
+      padding: 3px 6px;
+    }
+    .row {
+      gap: 12px;
+    }
+    .badge {
+      font-size: 13px;
+      font-weight: 500;
+      gap: 10px;
+      color: #c6d0df;
+    }
+    .badge:before {
+      content: "";
+      height: 7px;
+      width: 7px;
+      border-radius: 50%;
+      background: #53d9aa;
+      box-shadow: 0 0 0 4px #53d9aa12;
+    }
+    #help {
+      margin-left: 10px;
+      border: 1px solid #444d5e;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      font-weight: 600;
+    }
+    #help:hover {
+      border-color: var(--gray);
+    }
+    main {
+      margin: auto;
+      width: min(90%, 1120px);
+      padding: 36px 0;
+    }
+    main:has(.split) {
+      max-width: 940px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(34px, 3.8vw, 48px);
+      letter-spacing: -0.035em;
+      font-weight: 650;
+      line-height: 1.15;
+    }
+    p {
+      color: var(--gray);
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+    strong {
+      color: var(--ink);
+    }
+    .small,
+    footer,
+    .tag {
+      font:
+        500 12px ui-monospace,
+        monospace;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+    }
+    .small {
+      color: var(--red);
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .small:before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background: currentColor;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(12px, 1.6vw, 22px);
+      margin-top: 34px;
+    }
+    .card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #363e4b;
+      border-radius: 15px;
+      height: clamp(280px, 44vh, 395px);
+      background: var(--surface);
+      text-align: left;
+      transition:
+        border-color 0.2s,
+        transform 0.2s;
+    }
+    .stage {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(
+          ellipse at 50% 52%,
+          color-mix(in srgb, var(--accent) 18%, transparent),
+          transparent 74%
+        ),
+        linear-gradient(130deg, #ffffff06, transparent);
+    }
+    .choice .stage {
+      bottom: 84px;
+    }
+    .watermark {
+      position: absolute;
+      width: 82%;
+      color: var(--accent);
+      opacity: 0.16;
+    }
+    .tag {
+      position: absolute;
+      top: 17px;
+      left: 8%;
+      color: #bec6d3;
+      font-size: 11px;
+      gap: 8px;
+    }
+    .tag svg {
+      width: 16px;
+      height: 16px;
+    }
+    .stage img {
+      position: absolute;
+      width: 77%;
+      height: 72%;
+      object-fit: contain;
+      top: 18%;
+      filter: drop-shadow(0 10px 9px #0005);
+      transition: transform 0.25s;
+    }
+    .caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 84px;
+      padding: 0 8%;
+      border-top: 1px solid var(--line);
+      justify-content: space-between;
+      font-size: clamp(19px, 2vw, 24px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+    .type {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      letter-spacing: 0;
+      color: #b8c2d2;
+      font-weight: 450;
+      margin-top: 5px;
+    }
+    .type:before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .arrow {
+      display: grid;
+      place-items: center;
+      color: #a8b5c7;
+    }
+    svg {
+      width: 21px;
+      height: 21px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    button.card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+    button.card:hover img {
+      transform: scale(1.045);
+    }
+    button.card:hover .arrow {
+      color: var(--accent);
+    }
+    footer {
+      height: 58px;
+      border-top: 1px solid var(--line);
+      border-bottom: none;
+      color: var(--gray);
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+    footer svg {
+      width: 18px;
+      height: 18px;
+    }
+    footer span + span:before {
+      content: "/";
+      margin-right: 12px;
+      color: #58657a;
+    }
+    .panel,
+    dialog {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 30px;
+      text-align: left;
+      box-shadow: 0 10px 35px #24263909;
+    }
+    dialog {
+      max-width: 510px;
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #15192866;
+      backdrop-filter: blur(5px);
+    }
+    .action {
+      margin-top: 23px;
+      background: #cf3345;
+      color: white;
+      border-radius: 13px;
+      padding: 14px 20px;
+      font-weight: 650;
+      gap: 10px;
+      justify-content: center;
+    }
+    .action:hover {
+      background: #e23d50;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 36% 1fr;
+      gap: 26px;
+      align-items: stretch;
+      max-width: 940px;
+      margin: 30px auto 0;
+    }
+    .split .card {
+      height: 100%;
+      min-height: 310px;
+      box-shadow: none;
+    }
+    .split .card img {
+      top: 18%;
+      height: 68%;
+    }
+    .scan:after {
+      content: "";
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      height: 3px;
+      box-shadow: 0 0 14px 4px white;
+      background: white;
+      animation: scan 1.8s ease-in-out infinite alternate;
+    }
+    @keyframes scan {
+      from {
+        top: 13%;
+      }
+      to {
+        top: 88%;
+      }
+    }
+    .step {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      font-weight: 650;
+      color: #a0abba;
+      padding: 12px 0;
+    }
+    .step i {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #2a3341;
+      font:
+        600 14px ui-monospace,
+        monospace;
+    }
+    .done,
+    .active {
+      color: var(--ink);
+    }
+    .done i {
+      color: #5addb5;
+      background: #123d36;
+    }
+    .active i {
+      background: transparent;
+      font-size: 0;
+      border: 3px solid #41303a;
+      border-top-color: var(--red);
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    #live {
+      white-space: pre-line;
+      padding: 14px;
+      background: #10141c;
+      border-radius: 10px;
+      font:
+        14px/1.5 ui-monospace,
+        monospace;
+      min-height: 70px;
+    }
+    .score {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 550;
+      font-size: 15px;
+      margin-top: 16px;
+    }
+    .track {
+      height: 6px;
+      background: #303744;
+      margin-top: 7px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .track div {
+      height: 100%;
+      background: #9ca4b4;
+    }
+    .winner div {
+      background: var(--red);
+    }
+    .winner {
+      font-weight: 750;
+    }
+    h2 {
+      font-size: 21px;
+      letter-spacing: -0.04em;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+      padding: 16px 0;
+    }
+    details {
+      margin-top: 18px;
+      border-top: 1px solid var(--line);
+      font-size: 14px;
+    }
+    details p {
+      font-size: 14px;
+      margin: 6px 0;
+    }
+    .panel .action {
+      width: 100%;
+      margin-top: 8px;
+    }
+    @media (max-height: 700px) {
+      header {
+        height: 64px;
+      }
+      footer {
+        height: 46px;
+      }
+      main {
+        padding: 24px 0;
+      }
+      .cards,
+      .split {
+        margin-top: 24px;
+      }
+      h1 {
+        font-size: 40px;
+      }
+      .small {
+        margin-bottom: 8px;
+      }
+      .panel {
+        padding: 21px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+      .scan:after {
+        display: none;
+      }
+    }
+  </style>
+  <header>
+    <div class="logo"><span class="ball"></span>Pokédex <span class="version">3.0</span></div>
+    <div class="row">
+      <span class="badge">Mode local</span
+      ><button id="help" aria-label="Fonctionnement du modèle" title="Fonctionnement du modèle">
+        ?
+      </button>
+    </div>
+  </header>
+  <main></main>
+  <footer>
+    <div class="row">
+      <svg viewBox="0 0 24 24">
+        <rect x="5" y="5" width="14" height="14" rx="2" />
+        <path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z" /></svg
+      >TensorFlow · CNN
+    </div>
+    <div class="row"><span id="count"></span><span id="classes"></span><span>200 × 200 px</span></div>
+  </footer>
+  <dialog>
+    <h2>Fonctionnement du modèle</h2>
+    <p>
+      Sélectionnez une image pour lancer le test. Le réseau recherche des motifs, comme des contours et
+      des textures, puis attribue un score à chaque espèce.
+    </p>
+    <p id="species"></p>
+    <p>
+      Le score le plus élevé détermine la réponse. Même un score élevé peut correspondre à une erreur.
+    </p>
+    <p id="cache"></p>
+    <form method="dialog"><button class="action">Compris</button></form>
+  </dialog>
+  <script>
+    const config = "__POKEDEX_CONFIG__";
+    const $ = (selector) => document.querySelector(selector);
+    const main = $("main");
+    const catalog = {
+      pikachu: { name: "Pikachu", number: "0025", type: "Électrik", accent: "#f5d166" },
+      lucario: { name: "Lucario", number: "0448", type: "Combat / Acier", accent: "#78bbfc" },
+      cosmog: { name: "Cosmog", number: "0789", type: "Psy", accent: "#bd96ff" },
+      elektek: { name: "Élektek", number: "0125", type: "Électrik", accent: "#f5d166" },
+    };
+    const label = (key) => catalog[key]?.name || "Autre";
+    const arrow = '<svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
+    const percent = (n) => n.toLocaleString("fr-FR", { style: "percent", minimumFractionDigits: 2 });
+    $("#count").textContent = config.count + " images";
+    $("#classes").textContent = config.classes.length + " classes";
+    $("#species").textContent =
+      "Espèces apprises par le réseau • " + config.classes.map(label).join(", ") + ".";
+    $("#help").onclick = () => {
+      $("#cache").textContent = config.cached
+        ? "Le modèle est enregistré sur cet ordinateur."
+        : "Le premier test entraîne le réseau sur cet ordinateur. Cela peut prendre quelques minutes. Les tests suivants réutilisent les meilleurs poids.";
+      $("dialog").showModal();
+    };
+
+    function card(i, mode) {
+      const tag = mode === "choice" ? "button" : "div";
+      const { name, number, type, accent } = catalog[config.species[i]];
+      return `<${tag} class="card ${mode}" style="--accent:${accent}">
+        <span class="stage">
+        <svg class="watermark" style="height:auto" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="41" stroke-width="1"/>
+            <path d="M10 50H34M66 50H90" stroke-width="1"/>
+            <circle cx="50" cy="50" r="14" stroke-width="1"/>
+        </svg>
+        <span class="tag"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="3"/></svg>${mode === "choice" ? "#" + number : "Image 0" + (i + 1)}</span>
+        <img alt="" draggable="false" src="data:image/png;base64,${config.images[i]}"></span>
+        ${mode === "choice" ? `<span class="caption"><span>${name}<span class="type">${type}</span></span><span class="arrow">${arrow}</span></span>` : ""}
+    </${tag}>`;
+    }
+
+    function home() {
+      main.innerHTML = `<div class="small">Analyse visuelle</div>
+        <h1>Identification Pokémon</h1>
+        <p>Sélectionnez une image pour lancer l’analyse par le réseau de neurones.</p>
+        <div class="cards">${config.species.map((_, i) => card(i, "choice")).join("")}</div>`;
+      document.querySelectorAll(".choice").forEach((el, i) => (el.onclick = () => scan(i)));
+      window.scrollTo(0, 0);
+    }
+
+    const steps = [
+      "Préparer l’image",
+      "Charger le réseau",
+      "Extraire les motifs",
+      "Comparer les espèces",
+    ];
+    function update(step, message) {
+      document.querySelectorAll(".step").forEach((el, i) => {
+        el.className = "step " + (i < step ? "done" : i === step ? "active" : "");
+        el.querySelector("i").textContent = i < step ? "✓" : i + 1;
+      });
+      $("#live").textContent = message;
+    }
+
+    async function scan(i) {
+      const labels = [...steps];
+      if (!config.cached) labels[1] = "Entraîner le réseau";
+      main.innerHTML = `<div class="small">Image 0${i + 1}</div><h1>Analyse en cours</h1>
+        <div class="split">${card(i, "scan")}<div class="panel">
+        ${labels.map((s) => `<div class="step"><i></i>${s}</div>`).join("")}
+        <p id="live" role="status"></p></div></div>`;
+      update(0, "Lecture du fichier…");
+      try {
+        const result = await window.pywebview.api.scan(i);
+        config.cached = true;
+        showResult(i, result);
+      } catch (error) {
+        main.innerHTML =
+          '<h1>Analyse interrompue</h1><p role="alert"></p><button class="action" style="margin:24px auto">Retour aux images</button>';
+        $("main p").textContent = error.message || String(error);
+        $(".action").onclick = home;
+      }
+    }
+
+    function showResult(i, r) {
+      const ranking = r.scores
+        .map((value, id) => ({ value, id, name: label(r.classes[id]) }))
+        .sort((a, b) => b.value - a.value);
+      const top = ranking[0];
+      main.innerHTML = `<div class="small">Espèce prédite</div><h1>${top.name}</h1>
+        <p>Confiance du modèle · <strong>${percent(top.value)}</strong> &nbsp;·&nbsp; Inférence en ${r.ms.toLocaleString("fr-FR")} ms</p>
+        <div class="split"><div>${card(i, "source")}</div><div class="panel">
+        <h2>Probabilités par espèce</h2>
+        ${ranking
+          .map(
+            ({ value, name }, j) => `
+            <div class="score ${j ? "" : "winner"}"><span>${name}</span><span>${percent(value)}</span></div>
+            <div class="track ${j ? "" : "winner"}"><div style="width:${value * 100}%"></div></div>`,
+          )
+          .join("")}
+        <details><summary>Détails du réseau et de l’entraînement</summary>
+        <p>Classe prédite n° ${top.id} · ${r.params.toLocaleString("fr-FR")} paramètres</p>
+        <p>Entrée RVB normalisée entre 0 et 1 · 200 × 200 × 3</p>
+        <p>Sorties des convolutions (hauteur × largeur × filtres)</p>
+        <p>${r.shapes.map((s) => s.join(" × ")).join(" → ")}</p>
+        <p>Optimiseur Adam · lots de ${r.batch} images · ${r.epochs} époques</p>
+        <p>Époque retenue · ${r.best} (perte de validation minimale)</p>
+        <p>Entraînement (${r.training} images) · ${percent(r.accuracy)} de bonnes réponses · perte ${r.loss.toFixed(4)}</p>
+        <p>Validation (${r.validation} images) · ${percent(r.val_accuracy)} de bonnes réponses · perte ${r.val_loss.toFixed(4)}</p>
+        </details><button class="action">Tester une autre image ${arrow}</button></div></div>`;
+      $("main .action").onclick = home;
+      $("details").ontoggle = () => {
+        if ($("details").open) $("main .action").scrollIntoView({ block: "nearest" });
+      };
+    }
+    window.addEventListener("pywebviewready", home);
+  </script>
+</html>
