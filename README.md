@@ -1,6 +1,6 @@
 # Pokédex 3.0
 
-Sur ce Mac, double-clique sur **Pokédex.command** après installation. Tu peux aussi exécuter `.venv/bin/python pokedexsource.py` depuis la racine du projet.
+Exécuter `.venv/bin/python pokedexsource.py` depuis la racine du projet.
 
 ## Installation avec Python 3.11
 
@@ -10,7 +10,7 @@ python3.11 -m venv .venv
 .venv/bin/python pokedexsource.py
 ```
 
-Sous Windows, utilise `py -3.11` pour créer l’environnement et remplace `.venv/bin/python` par `.venv\Scripts\python.exe`.
+Sous Windows, `py -3.11` pour créer l’environnement et remplace `.venv/bin/python` par `.venv\Scripts\python.exe`.
 
 ## Tester le réseau
 
